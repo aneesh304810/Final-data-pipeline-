@@ -1,0 +1,139 @@
+{
+  "name": "data-pipeline-guardrails",
+  "displayName": "Data Pipeline Guardrails",
+  "description": "Enterprise-grade quality gate for dbt + SQL projects: structure, naming, SQL static analysis, test coverage, documentation, and performance checks — all local, no external calls.",
+  "version": "1.0.0",
+  "publisher": "bbh-data-eng",
+  "license": "Apache-2.0",
+  "engines": {
+    "vscode": "^1.84.0",
+    "node": ">=18.17.0"
+  },
+  "categories": [
+    "Linters",
+    "Other"
+  ],
+  "keywords": [
+    "dbt",
+    "sql",
+    "data-engineering",
+    "quality",
+    "linter",
+    "oracle"
+  ],
+  "main": "./out/extension.js",
+  "activationEvents": [
+    "workspaceContains:**/dbt_project.yml",
+    "workspaceContains:**/.pipeline-guardrails.yml",
+    "onLanguage:sql",
+    "onLanguage:jinja-sql",
+    "onLanguage:yaml"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "jinja-sql",
+        "aliases": ["Jinja SQL", "dbt SQL"],
+        "extensions": [".sql"],
+        "configuration": "./resources/language-configuration.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "pipelineGuardrails.scanWorkspace",
+        "title": "Pipeline Guardrails: Scan Workspace",
+        "category": "Pipeline Guardrails"
+      },
+      {
+        "command": "pipelineGuardrails.scanCurrentFile",
+        "title": "Pipeline Guardrails: Scan Current File",
+        "category": "Pipeline Guardrails"
+      },
+      {
+        "command": "pipelineGuardrails.dbtCompileCheck",
+        "title": "Pipeline Guardrails: Run dbt Compile Check",
+        "category": "Pipeline Guardrails"
+      },
+      {
+        "command": "pipelineGuardrails.analyzePerformance",
+        "title": "Pipeline Guardrails: Analyze SQL Performance",
+        "category": "Pipeline Guardrails"
+      },
+      {
+        "command": "pipelineGuardrails.openDashboard",
+        "title": "Pipeline Guardrails: Open Quality Dashboard",
+        "category": "Pipeline Guardrails"
+      },
+      {
+        "command": "pipelineGuardrails.createDbtModel",
+        "title": "Pipeline Guardrails: Create dbt Model…",
+        "category": "Pipeline Guardrails"
+      },
+      {
+        "command": "pipelineGuardrails.generateConfig",
+        "title": "Pipeline Guardrails: Generate Default Config",
+        "category": "Pipeline Guardrails"
+      }
+    ],
+    "configuration": {
+      "title": "Data Pipeline Guardrails",
+      "properties": {
+        "pipelineGuardrails.configPath": {
+          "type": "string",
+          "default": ".pipeline-guardrails.yml",
+          "description": "Path to the guardrails YAML config, relative to the workspace root."
+        },
+        "pipelineGuardrails.runOnSave": {
+          "type": "boolean",
+          "default": true,
+          "description": "Run guardrail checks automatically when a SQL or YAML file is saved."
+        },
+        "pipelineGuardrails.dbtExecutable": {
+          "type": "string",
+          "default": "dbt",
+          "description": "Path or name of the dbt executable used by the compile check command."
+        },
+        "pipelineGuardrails.maxFileSizeKB": {
+          "type": "number",
+          "default": 512,
+          "description": "Skip analysis for files larger than this size (defensive limit)."
+        }
+      }
+    },
+    "menus": {
+      "editor/context": [
+        {
+          "command": "pipelineGuardrails.scanCurrentFile",
+          "when": "resourceLangId == sql || resourceLangId == jinja-sql || resourceLangId == yaml",
+          "group": "pipelineGuardrails@1"
+        },
+        {
+          "command": "pipelineGuardrails.analyzePerformance",
+          "when": "resourceLangId == sql || resourceLangId == jinja-sql",
+          "group": "pipelineGuardrails@2"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "lint": "eslint src --ext ts",
+    "test": "node ./out/test/runTest.js",
+    "package": "vsce package --no-dependencies"
+  },
+  "dependencies": {
+    "js-yaml": "4.1.0"
+  },
+  "devDependencies": {
+    "@types/js-yaml": "4.0.9",
+    "@types/node": "20.11.30",
+    "@types/vscode": "1.84.0",
+    "@typescript-eslint/eslint-plugin": "7.7.0",
+    "@typescript-eslint/parser": "7.7.0",
+    "@vscode/vsce": "2.24.0",
+    "eslint": "8.57.0",
+    "typescript": "5.4.5"
+  }
+}

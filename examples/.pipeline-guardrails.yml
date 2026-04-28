@@ -1,0 +1,86 @@
+# Data Pipeline Guardrails — example configuration
+#
+# Drop this at the root of your dbt project as `.pipeline-guardrails.yml`.
+# Severities: error | warning | info | off
+#
+# The defaults below are intentionally permissive (mostly warnings) so
+# the extension never blocks a dev. Promote rules to `error` once your
+# team is ready to enforce them in CI.
+
+rules:
+  # SQL static analysis
+  sql/no-select-star: warning
+  sql/missing-where: warning
+  sql/cartesian-join: error
+  sql/function-on-indexed-column: warning
+  sql/no-partition-pruning: info
+  sql/unused-cte: warning
+  sql/overuse-distinct: info
+  sql/nested-subquery: info
+  sql/implicit-conversion: warning
+  sql/leading-wildcard-like: warning
+  sql/order-by-without-limit: info
+  sql/group-by-position: warning
+  sql/no-table-alias: info
+  sql/uppercase-keywords: off          # style-only — opt in per team
+  sql/trailing-comma: info
+  sql/union-vs-union-all: warning
+  sql/not-in-with-nulls: warning
+  sql/coalesce-on-join-key: warning
+  sql/hardcoded-date: warning
+  sql/missing-semicolon: off           # noisy for dbt models
+  sql/long-query: info
+  sql/sysdate-in-where: info
+
+  # dbt-specific
+  dbt/missing-ref: error
+  dbt/raw-table-reference: warning
+  dbt/jinja-syntax: error
+  dbt/missing-tests: warning
+  dbt/missing-description: warning
+  dbt/missing-column-docs: info
+  dbt/direct-source-to-mart: error
+
+  # Layer-aware SQL rules
+  sql/no-select-star-in-marts: error
+  sql/no-joins-in-staging: warning
+  sql/incremental-requires-filter: error
+  sql/incremental-requires-unique-key: error
+
+  # DAG validation
+  dag/circular-dependency: error
+  dag/invalid-layer-transition: warning
+
+  # Project structure
+  structure/missing-required-dir: warning
+  structure/missing-required-file: warning
+  structure/naming-convention: warning
+  structure/missing-schema-yml: warning
+
+performance:
+  max_runtime_seconds: 300
+  regression_threshold_pct: 25
+  baseline_file: ".pipeline-guardrails-baseline.json"
+
+naming:
+  staging_prefix: "stg_"
+  mart_prefix: "fct_"
+  dim_prefix: "dim_"
+
+structure:
+  required_dirs:
+    - "models"
+    - "models/staging"
+    - "models/intermediate"
+    - "models/marts"
+    - "tests"
+  required_files:
+    - "dbt_project.yml"
+
+documentation:
+  require_model_description: true
+  require_column_descriptions: false
+
+tests:
+  require_not_null_on_pk: true
+  require_unique_on_pk: true

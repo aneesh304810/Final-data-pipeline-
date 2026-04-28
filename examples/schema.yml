@@ -1,0 +1,15 @@
+version: 2
+
+models:
+  - name: stg_customers
+    description: "Staging layer for customer master data."
+    columns:
+      - name: customer_id
+        description: "Primary key sourced from raw_schema.customers.id."
+        tests:
+          - not_null
+          - unique
+      - name: email
+        description: "Customer email address."
+        tests:
+          - not_null
